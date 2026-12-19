@@ -1,0 +1,21 @@
+{
+  "name": "ullas-kumar-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/archivo-black": "^5.3.1",
+    "@fontsource/manrope": "^5.1.0",
+    "@fontsource/unbounded": "^5.1.0",
+    "gsap": "^3.12.5",
+    "lenis": "^1.1.20"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
