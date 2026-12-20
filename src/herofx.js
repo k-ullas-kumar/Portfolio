@@ -106,4 +106,32 @@ export function initHeroFx(smoke) {
       el.addEventListener('pointerleave', () => (qx(0), qy(0)))
     })
 
+  /* ── ULLAS auto-glitch every 4.5s; both name lines glitch when the cursor is near ── */
+  const title = document.querySelector('.hero-title')
+  const ullas = title?.querySelector('span i')
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (title && ullas && !reduceMotion) {
+    const pulseUllas = () => {
+      if (!visible || title.classList.contains('near') || scene.classList.contains('scrolled') || scene.classList.contains('name-mode')) return
+      ullas.classList.remove('auto-glitch')
+      void ullas.offsetWidth
+      ullas.classList.add('auto-glitch')
+    }
+    ullas.addEventListener('animationend', () => ullas.classList.remove('auto-glitch'))
+    setInterval(pulseUllas, 4500)
+
+    if (fine) {
+      addEventListener('pointermove', (e) => {
+        if (!visible || scene.classList.contains('scrolled') || scene.classList.contains('name-mode')) {
+          title.classList.remove('near')
+          return
+        }
+        const r = title.getBoundingClientRect()
+        const pad = 56
+        const near = e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad
+        title.classList.toggle('near', near)
+      })
+    }
+  }
+
 }

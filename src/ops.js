@@ -39,12 +39,12 @@ const head = (idx, path, title, sub = '') => `
 const STAGES = [
   { k: 'code', t: 'Commit', d: 'Every change starts as code, reviewed in a pull request.', c: 'git commit -m "feat: checkout v2"' },
   { k: 'git', t: 'Source', d: 'Pushed to the main branch. A webhook wakes the pipeline.', c: 'git push origin main' },
-  { k: 'gear', t: 'Build & Test', d: 'Containers are built and every test runs in parallel.', c: 'docker build . && pytest -n auto' },
-  { k: 'shield', t: 'Security Gate', d: 'SAST, dependency and image scans. Criticals block the merge.', c: 'trivy image --exit-code 1 app:1.4.2' },
-  { k: 'db', t: 'Artifact', d: 'A signed, versioned image lands in the registry.', c: 'cosign sign ecr/app:1.4.2' },
-  { k: 'wheel', t: 'Deploy', d: 'GitOps syncs the cluster. Rollout is blue/green.', c: 'argocd app sync checkout' },
-  { k: 'cloud', t: 'Run', d: 'Autoscaled across zones on infrastructure written as code.', c: 'terraform apply -auto-approve' },
-  { k: 'pulse', t: 'Observe', d: 'Metrics, logs and SLO alerts close the loop.', c: 'promql: rate(http_errors[5m]) < 0.1%' }
+  { k: 'gear', t: 'Build & Test', d: 'The application is built into a Docker image and checked before release.', c: 'docker build -t app:release .' },
+  { k: 'shield', t: 'Security Gate', d: 'Trivy scans the image, and a failed scan stops the release.', c: 'trivy image --exit-code 1 app:release' },
+  { k: 'db', t: 'Artifact', d: 'A versioned image is ready for the server that will run it.', c: 'docker tag app:release app:1.4.2' },
+  { k: 'wheel', t: 'Deploy', d: 'GitHub Actions ships the release to the AWS host.', c: 'docker compose up -d' },
+  { k: 'cloud', t: 'Run', d: 'The service runs on Linux, with Nginx, DNS, and cloud delivery in front.', c: 'terraform apply' },
+  { k: 'pulse', t: 'Observe', d: 'Logs, health checks, and production fixes keep the service steady.', c: 'systemctl status app' }
 ]
 
 function infraSVG(vertical) {
@@ -76,6 +76,35 @@ function infraSVG(vertical) {
   </svg>`
 }
 
+const LOGOS = [
+  ['aws.svg', 'AWS'],
+  ['microsoft-azure.svg', 'Azure'],
+  ['google-cloud.svg', 'GCP'],
+  ['docker-icon.svg', 'Docker'],
+  ['kubernetes.svg', 'Kubernetes'],
+  ['helm.svg', 'Helm'],
+  ['terraform-icon.svg', 'Terraform'],
+  ['ansible.svg', 'Ansible'],
+  ['github-actions.svg', 'GitHub Actions'],
+  ['jenkins.svg', 'Jenkins'],
+  ['gitlab-icon.svg', 'GitLab'],
+  ['argo-icon.svg', 'Argo CD'],
+  ['trivy.svg', 'Trivy'],
+  ['sonarqube.svg', 'SonarQube'],
+  ['snyk.svg', 'Snyk'],
+  ['vault-icon.svg', 'Vault'],
+  ['prometheus.svg', 'Prometheus'],
+  ['grafana.svg', 'Grafana'],
+  ['loki.png', 'Loki'],
+  ['datadog-icon.svg', 'Datadog'],
+  ['linux-tux.svg', 'Linux'],
+  ['nginx.svg', 'Nginx']
+]
+
+function logoMarks(list) {
+  return list.map(([file, name]) => `<span class="logo-mark"><img src="${IMG}logos/${file}" alt="${esc(name)}" /></span>`).join('')
+}
+
 export function opsMarkup() {
   const tools = P.stack.flatMap((s) => s.tools)
   const half = Math.ceil(tools.length / 2)
@@ -87,6 +116,11 @@ export function opsMarkup() {
     <section class="band" aria-label="Tools">
       <div class="band-row a"><div class="band-t">${band(tools.slice(0, half)).repeat(2)}</div></div>
       <div class="band-row b"><div class="band-t">${band(tools.slice(half)).repeat(2)}</div></div>
+    </section>
+
+    <!-- ───── rolling tool logos ───── -->
+    <section class="logo-roll" aria-label="DevOps and cloud tool logos">
+      <div class="logo-row"><div class="logo-track">${logoMarks(LOGOS).repeat(2)}</div></div>
     </section>
 
     <!-- ───── ABOUT / whoami ───── -->
@@ -116,7 +150,7 @@ export function opsMarkup() {
     <section class="infra" id="infra">
       <div class="infra-in">
         <div class="infra-side">
-          ${head('02', '~/pipeline', 'HOW I SHIP.', 'One commit, eight stages, zero manual steps.')}
+          ${head('02', '~/pipeline', 'HOW I SHIP.', 'From commit to production, with build, scan, and deploy on one path.')}
           <div class="stage-card">
             <div class="sc-top"><span id="scIdx">01</span><span>/ ${pad2(STAGES.length)}</span><i id="scBar"></i></div>
             <h3 id="scT">${STAGES[0].t}</h3>
@@ -130,7 +164,7 @@ export function opsMarkup() {
 
     <!-- ───── TOOLCHAIN ───── -->
     <section class="stack pad" id="stack">
-      ${head('03', '~/toolchain', 'TOOLCHAIN.', 'The tools I reach for, grouped the way they run in production.')}
+      ${head('03', '~/toolchain', 'TOOLCHAIN.', 'Cloud, containers, pipelines, security, and monitoring tools I use to ship and run software.')}
       <div class="stack-grid">
         ${P.stack
           .map(
@@ -153,9 +187,11 @@ export function opsMarkup() {
         <div class="work-count"><b>${pad2(P.projects.length)}</b><span>services running</span><i class="live"></i></div>
       </div>
       <div class="work-track">
+        <p class="film-cap" id="filmCap">${esc(P.projects[0].title)}</p>
         ${P.projects
           .map(
-            (p, i) => `<article class="dep" data-cursor="VIEW" style="--i:${i}">
+            (p, i) => `<article class="dep" data-cursor="VIEW" data-title="${esc(p.title)}" style="--i:${i}">
+              <i class="film-holes" aria-hidden="true"></i>
               <div class="dep-bar"><i></i><code>deploy/${esc(p.slug)}</code><b>RUNNING</b></div>
               <div class="dep-art">
                 ${p.img ? `<img src="${IMG}${esc(p.img)}" alt="${esc(p.title)}" loading="lazy" />` : `<div class="dep-grid"></div><div class="dep-bars">${Array.from({ length: 14 }, (_, k) => `<i style="--h:${(0.25 + (((k * 37 + i * 53) % 71) / 71) * 0.75).toFixed(2)};--k:${k}"></i>`).join('')}</div>`}
@@ -176,7 +212,7 @@ export function opsMarkup() {
 
     <!-- ───── DEVSECOPS ───── -->
     <section class="sec pad" id="secops">
-      ${head('05', '~/devsecops', 'SHIFT LEFT. SHIP SAFE.', 'Security is a stage in the pipeline, not a meeting at the end.')}
+      ${head('05', '~/devsecops', 'SHIFT LEFT. SHIP SAFE.', 'Image scans and release checks belong in the pipeline, before software goes live.')}
       <div class="sec-grid">
         <div class="radar" aria-hidden="true">
           <i class="rg r1"></i><i class="rg r2"></i><i class="rg r3"></i><i class="ax x"></i><i class="ax y"></i>
@@ -243,10 +279,10 @@ export function opsMarkup() {
       ${head('08', '~/contact', "LET'S TALK.")}
       <div class="contact-grid">
         <div class="contact-l">
-          <p class="contact-p">Have a pipeline to fix, a cloud to tame, or a team to level up? My inbox is open.</p>
+          <p class="contact-p">Hiring a DevOps engineer who can deploy, secure, and run production systems? Write to me and I will reply.</p>
           <a class="mail" href="mailto:${esc(P.email)}" data-cursor="MAIL">${esc(P.email)}</a>
           <button class="copy-btn" id="copyMail" type="button"><span>Copy email</span></button>
-          <div class="c-soc">${P.socials.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.label)} ↗</a>`).join('')}</div>
+          <div class="c-soc">${P.socials.map((s) => `<a href="${esc(s.href)}"${s.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(s.label)} ↗</a>`).join('')}</div>
           <div class="c-loc"><i class="live"></i>${esc(P.location)} · open to remote</div>
         </div>
         <div class="tty win" id="tty">
@@ -275,20 +311,30 @@ function whileVisible(el, fn) {
 function scramble(el) {
   const final = el.dataset.scramble
   const G = '!<>-_\\/[]{}=+*^?#01'
-  const o = { p: 0 }
-  gsap.to(o, {
-    p: 1,
-    duration: 1.1,
-    ease: 'power2.out',
+  const chars = [...final]
+  // Every character keeps decoding until its own lock, including the first words.
+  const lockAt = chars.map((ch, i) => (ch === ' ' ? 0 : 0.28 + i * 0.055))
+  const duration = Math.max(1.45, lockAt[lockAt.length - 1] + 0.2)
+  const clock = { t: 0 }
+  gsap.to(clock, {
+    t: duration,
+    duration,
+    ease: 'none',
     scrollTrigger: { trigger: el, start: 'top 88%', once: true },
     onUpdate: () => {
-      const n = Math.floor(o.p * final.length)
-      let s = final.slice(0, n)
-      for (let k = n; k < final.length; k++) s += final[k] === ' ' ? ' ' : G[(Math.random() * G.length) | 0]
-      el.textContent = s
+      el.textContent = chars.map((ch, i) => {
+        if (ch === ' ') return ' '
+        return clock.t >= lockAt[i] ? ch : G[(Math.random() * G.length) | 0]
+      }).join('')
     },
     onComplete: () => (el.textContent = final)
   })
+}
+
+function initLogoRoll() {
+  const el = document.querySelector('.logo-roll')
+  if (!el) return
+  new IntersectionObserver((e) => el.classList.toggle('off', !e[0].isIntersecting), { rootMargin: '80px' }).observe(el)
 }
 
 function initBand(lenis) {
@@ -319,12 +365,12 @@ function initAbout() {
     ['k', 'name', 's', `${P.name.join(' ')}`],
     ['k', 'role', 's', P.role],
     ['k', 'location', 's', P.location],
+    ['k', 'email', 's', P.email],
     ['k', 'focus', 'l', ''],
-    ['i', 'cloud-native infrastructure'],
-    ['i', 'ci/cd automation'],
-    ['i', 'devsecops'],
-    ['k', 'on_call', 'b', 'true'],
-    ['k', 'coffee_level', 'n', '0.98'],
+    ['i', 'aws production deployments'],
+    ['i', 'ci/cd with github actions'],
+    ['i', 'docker and linux operations'],
+    ['i', 'devsecops image scanning'],
     ['k', 'status', 's', 'open_to_work']
   ]
   const html = lines
@@ -398,7 +444,7 @@ function initInfra() {
   }
   const mm = gsap.matchMedia()
   mm.add('(min-width: 801px)', () => {
-    gsap.to(prog, { p: 1, ease: 'none', onUpdate: update, scrollTrigger: { trigger: sec, start: 'top top', end: '+=170%', pin: true, scrub: 0.6, anticipatePin: 1 } })
+    gsap.to(prog, { p: 1, ease: 'none', onUpdate: update, scrollTrigger: { trigger: sec, start: 'top top', end: '+=170%', pin: true, scrub: true, anticipatePin: 0 } })
   })
   mm.add('(max-width: 800px)', () => {
     gsap.to(prog, { p: 1, ease: 'none', onUpdate: update, scrollTrigger: { trigger: svg, start: 'top 75%', end: 'bottom 60%', scrub: 0.6 } })
@@ -441,20 +487,71 @@ function initStack() {
 }
 
 function initWork() {
-  const track = document.querySelector('.work-track')
+  const section = document.querySelector('#work')
+  const cards = gsap.utils.toArray('.dep')
+  const end = document.querySelector('.dep-end')
+  const cap = document.getElementById('filmCap')
   const mm = gsap.matchMedia()
+
   mm.add('(min-width: 801px)', () => {
-    const dist = () => Math.max(0, track.scrollWidth - window.innerWidth)
-    const tw = gsap.to(track, {
-      x: () => -dist(),
-      ease: 'none',
-      scrollTrigger: { trigger: '#work', start: 'top top', end: () => '+=' + dist() * 0.8, pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1 }
+    const state = { p: 0 }
+    // Film path: upcoming cards wait on the upper left, the centre card stays
+    // flat, and cards that have passed slide down toward the lower right.
+    let spacing = 520
+    let drop = 40
+    const measure = () => {
+      const cardW = cards[0]?.offsetWidth || 520
+      spacing = cardW + Math.min(window.innerWidth * 0.06, 90)
+      drop = Math.min(window.innerHeight * 0.055, 52)
+    }
+    const layout = () => {
+      const active = state.p * cards.length
+      const place = (el, index) => {
+        const d = index - active
+        const x = -d * spacing
+        const y = -d * drop
+        const turn = gsap.utils.clamp(-1.4, 1.4, d)
+        const scale = 1 - Math.min(Math.abs(d), 1.6) * 0.07
+        el.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotateZ(${(-d * 6).toFixed(2)}deg) rotateY(${(turn * 38).toFixed(2)}deg) scale(${scale.toFixed(3)})`
+        el.style.zIndex = String(Math.round(30 - Math.abs(d) * 6))
+        el.style.opacity = String(Math.abs(d) > 2.15 ? 0 : 1 - Math.max(0, Math.abs(d) - 1.4) * 0.7)
+      }
+      cards.forEach((card, i) => place(card, i))
+      if (end) place(end, cards.length)
+      const shown = cards[Math.min(cards.length - 1, Math.round(active))]
+      if (cap && shown && cap.textContent !== shown.dataset.title) cap.textContent = shown.dataset.title
+    }
+    measure()
+    layout()
+    const st = ScrollTrigger.create({
+      trigger: section,
+      start: 'top top',
+      end: () => '+=' + window.innerHeight * (cards.length + 0.6),
+      pin: true,
+      scrub: true,
+      anticipatePin: 0,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        state.p = self.progress
+        layout()
+      },
+      onRefresh: () => {
+        measure()
+        layout()
+      }
     })
-    // cards lean into the scroll direction
-    gsap.utils.toArray('.dep').forEach((d) =>
-      gsap.fromTo(d, { rotateY: -18, opacity: 0.35 }, { rotateY: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: d, containerAnimation: tw, start: 'left 100%', end: 'left 55%', scrub: true } })
-    )
+    const onResize = () => {
+      measure()
+      layout()
+    }
+    window.addEventListener('resize', onResize)
+    return () => {
+      st.kill()
+      window.removeEventListener('resize', onResize)
+      gsap.set([...cards, end].filter(Boolean), { clearProps: 'all' })
+    }
   })
+
   mm.add('(max-width: 800px)', () => {
     gsap.utils.toArray('.dep').forEach((d) => gsap.from(d, { opacity: 0, y: 50, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: d, start: 'top 88%', once: true } }))
   })
@@ -617,6 +714,7 @@ export function initOps(lenis) {
   document.querySelectorAll('[data-scramble]').forEach(scramble)
   gsap.utils.toArray('.sh-line').forEach((l) => gsap.from(l, { scaleX: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: l, start: 'top 90%', once: true } }))
   initBand(lenis)
+  initLogoRoll()
   initAbout()
   initInfra()
   initStack()

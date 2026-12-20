@@ -22,13 +22,13 @@ export const devopsMarkup = () => `
 
 export const devopsOverlay = () => `
 
-  <aside class="term" id="term"><div class="win">
-    <div class="bar"><i></i><i></i><i></i><span>ullas@prod: ~/pipeline</span></div>
-    <div class="body">${TERM.map((t, i) => `<div class="tl" data-i="${i}"><div class="cmd"><b>$</b><span></span></div><div class="out">${t[1]}</div></div>`).join('')}</div>
+  <aside class="term" id="term" title="Click to run the next command"><div class="win">
+    <div class="bar"><i></i><i></i><i></i><span>ullas@prod: ~/pipeline</span><em class="live-tag">● LIVE</em></div>
+    <div class="body body1"><div class="tl on" id="termLine"><div class="cmd"><b>$</b><span id="termCmd"></span></div><div class="out" id="termOut"></div></div></div>
   </div></aside>
 
   <aside class="pipe" id="pipe"><div class="win">
-    <div class="ph"><span>CI/CD PIPELINE</span><b>#1842</b></div>
+    <div class="ph"><span>CI/CD PIPELINE</span><b>#1842</b><button id="pipeRun" type="button" title="Re-run pipeline">↻ RE-RUN</button></div>
     <div class="git">
       <div class="gb"><span class="br">main</span><span class="hash">a3f9c21</span><span class="ok">passing</span></div>
       <div class="gm">feat: ship portfolio v2 — pipeline, k8s, IaC</div>
@@ -97,7 +97,7 @@ export function initDevops() {
   })
 
   /* ───────── terminal + pipeline, driven by scroll progress ───────── */
-  const tls = $$('.term .tl')
+  const tls = $$('.term .tl[data-i]')
   const tweens = []
   const showLine = (i) => {
     const el = tls[i],
@@ -169,6 +169,66 @@ export function initDevops() {
       }
     }
     tick()
+  }
+
+  /* ───────── compact terminal: one command at a time, typed live ───────── */
+  const termCmd = document.getElementById('termCmd'),
+    termOut = document.getElementById('termOut'),
+    termLine = document.getElementById('termLine')
+  let ti = 0,
+    termTimer = null
+  const runTermLine = () => {
+    clearTimeout(termTimer)
+    const [cmd, out] = TERM[ti]
+    ti = (ti + 1) % TERM.length
+    termLine.classList.remove('done')
+    termOut.textContent = ''
+    termCmd.textContent = ''
+    let ci = 0
+    const type = () => {
+      termCmd.textContent = cmd.slice(0, ++ci)
+      if (ci < cmd.length) termTimer = setTimeout(type, 34 + Math.random() * 40)
+      else
+        termTimer = setTimeout(() => {
+          termOut.textContent = out
+          termLine.classList.add('done')
+          termTimer = setTimeout(runTermLine, 2100)
+        }, 320)
+    }
+    type()
+  }
+  runTermLine()
+  document.getElementById('term').addEventListener('click', runTermLine)
+
+  /* ───────── pipeline card: clickable stages + re-run + 3D tilt ───────── */
+  lis.forEach((li, i) => {
+    li.title = `Jump to ${STAGES[i]}`
+    li.addEventListener('click', () => setStage(Math.max(0, i - 1)))
+  })
+  let rerunTimer = null
+  document.getElementById('pipeRun').addEventListener('click', (e) => {
+    e.stopPropagation()
+    clearInterval(rerunTimer)
+    let k = -1
+    setStage(-1)
+    rerunTimer = setInterval(() => {
+      k++
+      if (k >= STAGES.length) return clearInterval(rerunTimer)
+      setStage(k)
+    }, 620)
+  })
+  for (const id of ['term', 'pipe']) {
+    const card = document.getElementById(id),
+      win = card.querySelector('.win')
+    gsap.set(win, { transformPerspective: 900 })
+    gsap.to(card, { y: -7, duration: 3 + (id === 'pipe' ? 0.7 : 0), ease: 'sine.inOut', yoyo: true, repeat: -1 })
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect(),
+        nx = (e.clientX - r.left) / r.width - 0.5,
+        ny = (e.clientY - r.top) / r.height - 0.5
+      gsap.to(win, { rotationY: nx * 10, rotationX: -ny * 8, duration: 0.5, ease: 'power2.out' })
+    })
+    card.addEventListener('pointerleave', () => gsap.to(win, { rotationX: 0, rotationY: 0, duration: 0.7, ease: 'elastic.out(1,0.5)' }))
   }
 
   return {

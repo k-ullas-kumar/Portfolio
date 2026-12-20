@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ullas Kumar — Portfolio</title>
-    <meta name="description" content="Portfolio of Ullas Kumar" />
+    <title>Ullas Kumar — DevOps Engineer</title>
+    <meta name="description" content="Ullas Kumar is a DevOps Engineer in Bengaluru. He deploys production applications on AWS, builds CI/CD pipelines, and runs Linux and cloud delivery. Contact: k.ullaskumar19@gmail.com" />
     <meta name="theme-color" content="#050505" />
     <link
       rel="icon"
@@ -18,19 +18,22 @@
     <!-- custom cursor -->
     <div id="cursor" aria-hidden="true"><i class="c-dot"></i><i class="c-ring"></i></div>
 
-    <!-- opening animation -->
+    <!-- matte tightener: semi-transparent fringe pixels become clean edge -->
+    <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+      <filter id="cutClean" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceAlpha" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 2.6 -0.5" result="hard"/>
+        <feComposite in="SourceGraphic" in2="hard" operator="in"/>
+      </filter>
+    </svg>
+
+    <!-- opening animation: PORTFOLIO writes in, then the character flashes in -->
     <div id="intro" aria-hidden="true">
-      <div class="intro-stage" id="stage">
-        <div class="word left" id="wl"></div>
-        <div class="mark" id="mark"><i class="bar"></i><i class="dot"></i></div>
-        <div class="word right" id="wr"></div>
-        <div class="word center" id="wc"></div>
-      </div>
+      <div class="portword port-intro" id="portIntro"></div>
       <div class="flash" id="flash"></div>
       <button class="skip" id="skip" type="button">SKIP INTRO</button>
     </div>
-
     <div id="root"></div>
+    <button class="to-top" id="toTop" type="button" aria-label="Back to top">↑</button>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

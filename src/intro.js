@@ -1,85 +1,95 @@
 import gsap from 'gsap'
-import { profile } from './config.js'
-import { splitChars } from './util.js'
+
+const GLYPHS = '!<>-_\\/[]{}=+*^?#01'
+
+const PORT_FINAL = 'PORTFOLIO'
+
+/** Match the reference PORTFOLIO: letter ink about 89% of the width and 86% of the height. Size stays locked. */
+export function fitPortWords() {
+  document.querySelectorAll('.portword').forEach((el) => {
+    const letters = [...el.querySelectorAll('.pl b')]
+    const saved = letters.map((b) => b.textContent)
+    if (letters.length === PORT_FINAL.length) {
+      letters.forEach((b, i) => { b.textContent = PORT_FINAL[i] })
+    }
+    el.querySelectorAll('.pl').forEach((pl) => { pl.style.width = '' })
+    el.style.transform = 'translate(-50%, -50%)'
+    el.style.fontSize = '100px'
+    const naturalW = el.scrollWidth
+    const naturalH = el.getBoundingClientRect().height
+    if (letters.length === PORT_FINAL.length) {
+      el.querySelectorAll('.pl').forEach((pl) => {
+        pl.style.width = `${pl.getBoundingClientRect().width}px`
+        pl.style.textAlign = 'center'
+      })
+    }
+    letters.forEach((b, i) => { b.textContent = saved[i] })
+    if (!naturalW || !naturalH) return
+    // Element box is larger than the painted letters. These factors put the ink on the reference size.
+    const sx = (window.innerWidth * 0.896) / naturalW
+    const sy = (window.innerHeight * 1.308) / naturalH
+    el.style.transform = `translate(-50%, -50%) scale(${sx}, ${sy})`
+  })
+}
 
 /**
- * Opening sequence:
- *  1. red ball falls from the top, bounces, grows into an exclamation mark
- *  2. "!" leans LEFT  → ULLAS pops up (bouncy)
- *  3. "!" leans RIGHT → KUMAR pops up (bouncy)
- *  4. "!" flies off, letters spin away and become PORTFOLIO
- *  5. red flash fills the whole screen → onReveal() shows the hero
+ * Opening title card:
+ *  1. black screen
+ *  2. every PORTFOLIO letter rises and decodes on its own beat
+ *  3. the finished word holds long enough to read
+ *  4. onReveal() brings the red glow, then the character
  */
-export function playIntro({ onReveal, onDone }) {
-  const $ = (id) => document.getElementById(id)
-  const intro = $('intro'),
-    stage = $('stage'),
-    mark = $('mark'),
-    flash = $('flash')
-  const dot = mark.querySelector('.dot'),
-    bar = mark.querySelector('.bar')
-
-  const L = splitChars($('wl'), profile.name[0])
-  const R = splitChars($('wr'), profile.name[1])
-  const C = splitChars($('wc'), 'PORTFOLIO')
-  const fs = parseFloat(getComputedStyle(stage).fontSize)
-  const H = window.innerHeight
-
-  gsap.set([...L, ...R, ...C], { opacity: 0 })
-  gsap.set(bar, { scaleY: 0, transformOrigin: '50% 100%' })
-  gsap.set(mark, { transformOrigin: '50% 100%' })
-  gsap.set(dot, { transformOrigin: '50% 100%', opacity: 0 })
-
-  const pop = (letters) => ({
-    from: { y: fs * 0.95, opacity: 0, rotation: () => gsap.utils.random(-28, 28), scale: 0.6 },
-    to: {
-      y: 0,
-      opacity: 1,
-      rotation: 0,
-      scale: 1,
-      duration: 0.75,
-      ease: 'back.out(2.6)',
-      stagger: 0.08
-    }
+export function playIntro({ onReveal, onDone, onSkip }) {
+  const intro = document.getElementById('intro')
+  const word = document.getElementById('portIntro')
+  const final = 'PORTFOLIO'
+  word.innerHTML = ''
+  const letters = [...final].map((ch) => {
+    const s = document.createElement('span')
+    s.className = 'pl'
+    s.innerHTML = `<b>${ch}</b>`
+    word.appendChild(s)
+    return s.querySelector('b')
   })
 
+  const wraps = letters.map((b) => b.parentElement)
+  letters.forEach((b, i) => {
+    b.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0]
+    letters[i] = b
+  })
+  gsap.set(wraps, { opacity: 0, y: 42 })
+  fitPortWords()
+
+  // Each letter keeps cycling until its own lock time, so the first letters animate too.
+  const lockAt = letters.map((_, i) => 0.72 + i * 0.2)
+  const decodeEnd = lockAt[lockAt.length - 1] + 0.28
+  const hold = 1.85
+  const clock = { t: 0 }
+
   const tl = gsap.timeline({ onComplete: onDone })
+  tl.to(wraps, { opacity: 1, y: 0, duration: 0.62, stagger: 0.07, ease: 'power3.out' }, 0.12)
+  tl.to(clock, {
+    t: decodeEnd,
+    duration: decodeEnd,
+    ease: 'none',
+    onUpdate: () => {
+      letters.forEach((b, i) => {
+        b.textContent = clock.t >= lockAt[i] ? final[i] : GLYPHS[(Math.random() * GLYPHS.length) | 0]
+      })
+    },
+    onComplete: () => {
+      letters.forEach((b, i) => { b.textContent = final[i] })
+    }
+  }, 0)
 
-  // 1 ── ball falls, squashes, bounces twice, becomes "!"
-  tl.set(dot, { opacity: 1 }, 0.25)
-    .fromTo(dot, { y: -H * 0.62, scaleY: 1.5, scaleX: 0.75 }, { y: 0, scaleY: 1, scaleX: 1, duration: 0.8, ease: 'power2.in' }, 0.25)
-    .to(dot, { scaleY: 0.5, scaleX: 1.7, duration: 0.07, ease: 'power1.out' })
-    .to(dot, { y: -fs * 1.0, scaleY: 1.15, scaleX: 0.88, duration: 0.34, ease: 'power2.out' })
-    .to(dot, { y: 0, scaleY: 1, scaleX: 1, duration: 0.28, ease: 'power2.in' })
-    .to(dot, { scaleY: 0.72, scaleX: 1.3, duration: 0.06 })
-    .to(dot, { scaleY: 1, scaleX: 1, duration: 0.35, ease: 'elastic.out(1,0.35)' })
-    .to(bar, { scaleY: 1, duration: 0.6, ease: 'back.out(2.4)' }, '-=0.25')
-
-  // 2 ── lean left, ULLAS types up
-  tl.to(mark, { rotation: -17, duration: 0.8, ease: 'elastic.out(1,0.42)' }, '+=0.2')
-  const a = pop(L)
-  tl.fromTo(L, a.from, a.to, '<0.12')
-
-  // 3 ── lean right, KUMAR types up
-  tl.to(mark, { rotation: 17, duration: 0.9, ease: 'elastic.out(1,0.42)' }, '+=0.45')
-  const b = pop(R)
-  tl.fromTo(R, b.from, b.to, '<0.12')
-
-  // 4 ── "!" goes off, letters rotate into PORTFOLIO
-  tl.to(mark, { y: -H * 0.85, x: fs * 3, rotation: 260, opacity: 0, duration: 0.75, ease: 'power3.in' }, '+=0.5')
-  tl.to([...L, ...R], { rotation: 360, scale: 0, opacity: 0, duration: 0.65, ease: 'back.in(1.8)', stagger: { each: 0.045, from: 'center' } }, '-=0.3')
-  tl.fromTo(C, { rotation: -360, scale: 0, opacity: 0 }, { rotation: 0, scale: 1, opacity: 1, duration: 0.8, ease: 'back.out(1.8)', stagger: 0.06 }, '-=0.25')
-
-  // 5 ── red flash spreads over the screen
-  tl.to(C, { scale: 1.06, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1, stagger: 0.02 }, '+=0.1')
-  tl.to(flash, { clipPath: 'circle(150% at 50% 50%)', duration: 0.75, ease: 'power4.in' }, '-=0.35')
-  tl.to(flash, { backgroundColor: '#ffe1e1', duration: 0.07 })
-    .to(flash, { backgroundColor: '#d20000', duration: 0.12 })
-  tl.set(stage, { autoAlpha: 0 }).set(intro, { backgroundColor: 'transparent' })
+  tl.to({}, { duration: hold })
   tl.add(() => onReveal())
-  tl.to(flash, { opacity: 0, duration: 1.0, ease: 'power2.out' })
-  tl.set(intro, { display: 'none' })
+  tl.set(intro, { display: 'none' }, '+=4.2')
 
-  $('skip').addEventListener('click', () => tl.timeScale(6))
+  document.getElementById('skip').addEventListener('click', () => {
+    tl.timeScale(6)
+    onSkip && onSkip()
+  })
+  window.addEventListener('resize', fitPortWords)
   return tl
 }

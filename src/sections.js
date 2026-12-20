@@ -33,23 +33,37 @@ export function renderPage() {
         <span class="ln"><span class="row" data-t="${P.name[1]}"></span></span>
       </h2></div>
 
+      <div class="portword" id="portHero" aria-hidden="true">${[...'PORTFOLIO'].map((ch) => `<span class="pl"><b>${ch}</b></span>`).join('')}<i class="port-sweep"></i></div>
+
       <div class="actor-in rig"><div class="actor" id="actor">
-        <div class="stage"><canvas id="personCv" aria-label="${P.name.join(' ')}"></canvas><canvas id="warriorCv" class="warrior"></canvas></div>
+        <div class="stage"><canvas id="personCv" aria-label="${P.name.join(' ')}"></canvas><canvas id="silCv" class="sil" aria-hidden="true"></canvas><canvas id="warriorCv" class="warrior"></canvas></div>
       </div></div>
 
       <div class="fog"></div>
       ${devopsOverlay()}
 
+      <div class="rail rail-l" aria-hidden="true"><div class="rail-track">
+        <span>AVAILABLE FOR WORK&nbsp;&nbsp;✕&nbsp;&nbsp;CLOUD&nbsp;&nbsp;✕&nbsp;&nbsp;DEVOPS&nbsp;&nbsp;✕&nbsp;&nbsp;DEVSECOPS&nbsp;&nbsp;✕&nbsp;&nbsp;AVAILABLE FOR WORK&nbsp;&nbsp;✕&nbsp;&nbsp;CLOUD&nbsp;&nbsp;✕&nbsp;&nbsp;DEVOPS&nbsp;&nbsp;✕&nbsp;&nbsp;DEVSECOPS&nbsp;&nbsp;✕&nbsp;&nbsp;</span>
+        <span>AVAILABLE FOR WORK&nbsp;&nbsp;✕&nbsp;&nbsp;CLOUD&nbsp;&nbsp;✕&nbsp;&nbsp;DEVOPS&nbsp;&nbsp;✕&nbsp;&nbsp;DEVSECOPS&nbsp;&nbsp;✕&nbsp;&nbsp;AVAILABLE FOR WORK&nbsp;&nbsp;✕&nbsp;&nbsp;CLOUD&nbsp;&nbsp;✕&nbsp;&nbsp;DEVOPS&nbsp;&nbsp;✕&nbsp;&nbsp;DEVSECOPS&nbsp;&nbsp;✕&nbsp;&nbsp;</span>
+      </div></div>
+      <div class="rail rail-r" aria-hidden="true"><div class="rail-track">
+        <span>ULLAS KUMAR&nbsp;&nbsp;✕&nbsp;&nbsp;DEVOPS ENGINEER&nbsp;&nbsp;✕&nbsp;&nbsp;BENGALURU, INDIA&nbsp;&nbsp;✕&nbsp;&nbsp;ULLAS KUMAR&nbsp;&nbsp;✕&nbsp;&nbsp;DEVOPS ENGINEER&nbsp;&nbsp;✕&nbsp;&nbsp;BENGALURU, INDIA&nbsp;&nbsp;✕&nbsp;&nbsp;</span>
+        <span>ULLAS KUMAR&nbsp;&nbsp;✕&nbsp;&nbsp;DEVOPS ENGINEER&nbsp;&nbsp;✕&nbsp;&nbsp;BENGALURU, INDIA&nbsp;&nbsp;✕&nbsp;&nbsp;ULLAS KUMAR&nbsp;&nbsp;✕&nbsp;&nbsp;DEVOPS ENGINEER&nbsp;&nbsp;✕&nbsp;&nbsp;BENGALURU, INDIA&nbsp;&nbsp;✕&nbsp;&nbsp;</span>
+      </div></div>
+
       <div class="hero-copy">
-        <div class="tick"></div>
-        <small>HELLO, I'M ${P.name[0]} — ${P.role.toUpperCase()}</small>
-        <p>${P.tagline[0]}<br />${P.tagline[1]}</p>
+        <small class="hero-eyebrow">CLOUD&nbsp;&nbsp;✕&nbsp;&nbsp;DEVOPS&nbsp;&nbsp;✕&nbsp;&nbsp;DEVSECOPS&nbsp;&nbsp;✕&nbsp;&nbsp;SRE</small>
+        <p class="hero-hello">Hello, I’m</p>
+        <h1 class="hero-title"><span><i>${P.name[0]}</i></span><span><i>${P.name[1]}</i></span></h1>
+        <span class="hero-role">DEVOPS ENGINEER</span>
+        <p class="hero-line">I deploy production systems on AWS and keep them running.</p>
+        <a class="hero-cta" href="#work" data-to="#work">EXPLORE MY WORK</a>
         <div class="prompt"><b>ullas@prod</b><u>:~$</u> <span class="typed"></span><i class="caret"></i></div>
       </div>
       <a class="view" href="#work" data-to="#work">VIEW WORK ↗</a>
       <div class="hint"><span>SCROLL</span><i></i></div>
       <div class="hero-foot">
-        <div class="soc">${P.socials.map((s) => `<a href="${s.href}">${s.label}</a>`).join('')}</div>
+        <div class="soc">${P.socials.map((s) => `<a href="${s.href}" target="_blank" rel="noopener">${s.label}</a>`).join('')}</div>
         <div class="copy"><i class="live"></i>ALL SYSTEMS OPERATIONAL · ap-south-1</div>
       </div>
     </section>
