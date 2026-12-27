@@ -6,6 +6,7 @@ import { devopsMarkup, devopsOverlay } from './devops.js'
 import { crowdMarkup, initCrowd } from './crowd.js'
 import { opsMarkup, initOps } from './ops.js'
 import { heroFxMarkup } from './herofx.js'
+import { initResume } from './resume.js'
 
 export function renderPage() {
   const links = ['about', 'stack', 'work', 'contact']
@@ -13,12 +14,12 @@ export function renderPage() {
   <div class="progress" id="progress"></div>
   <header class="nav" id="nav">
     <a class="logo" href="#scene" data-to="#scene">${P.name[0][0]}${P.name[1][0]}<sup>*</sup></a>
-    <nav class="links">${links.map((s) => `<a href="#${s}" data-to="#${s}">${s}</a>`).join('')}</nav>
+    <nav class="links">${links.map((s) => `<a href="#${s}" data-to="#${s}">${s}</a>`).join('')}<button type="button" data-resume aria-haspopup="dialog">resume</button></nav>
     <button class="burger" id="burger" type="button" aria-label="Open menu"><i></i><i></i></button>
   </header>
 
   <div class="menu" id="menu">
-    <nav>${links.map((s, i) => `<a href="#${s}" data-to="#${s}"><small>0${i + 1}</small>${s}</a>`).join('')}</nav>
+    <nav>${links.map((s, i) => `<a href="#${s}" data-to="#${s}"><small>0${i + 1}</small>${s}</a>`).join('')}<button type="button" data-resume><small>0${links.length + 1}</small>resume</button></nav>
   </div>
 
   <main id="app">
@@ -81,6 +82,7 @@ export function renderPage() {
 export function initSections(lenis) {
   initOps(lenis)
   initCrowd()
+  initResume(lenis)
 
   // dim the smoke a little after the hero so text stays readable
   return (smoke) => {

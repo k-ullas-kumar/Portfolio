@@ -81,19 +81,19 @@ body.cur-warrior .c-ring { width: 130px; height: 130px; margin: -65px 0 0 -65px;
 .logo { font: 800 16px var(--disp); color: #fff; letter-spacing: 0.04em; }
 .logo sup { font-size: 10px; }
 .links { display: flex; gap: clamp(18px, 3.4vw, 52px); margin: 0 clamp(20px, 4vw, 60px) 0 auto; }
-.links a { font: 800 12px var(--body); letter-spacing: 0.2em; text-transform: uppercase; color: #fff; opacity: 1; position: relative;
+.links a, .links button { padding: 0; font: 800 12px var(--body); letter-spacing: 0.2em; text-transform: uppercase; color: #fff; opacity: 1; position: relative;
   text-shadow: 0 2px 10px rgba(90, 0, 8, 0.28); }
-.links a::after { content: ''; position: absolute; left: 0; bottom: -6px; height: 1px; width: 100%; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.4s; }
-.links a:hover::after { transform: scaleX(1); }
+.links a::after, .links button::after { content: ''; position: absolute; left: 0; bottom: -6px; height: 1px; width: 100%; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.4s; }
+.links a:hover::after, .links button:hover::after { transform: scaleX(1); }
 .burger { display: grid; gap: 6px; width: 30px; padding: 6px 0; }
 .burger i { display: block; height: 2px; background: var(--red); transition: transform 0.4s; }
 .burger i:last-child { width: 70%; justify-self: end; }
 .burger:hover i:last-child { width: 100%; }
 .menu { position: fixed; inset: 0; z-index: 60; background: var(--red); display: grid; place-items: center; clip-path: circle(0% at calc(100% - 4vw) 36px); }
 .menu nav { display: grid; gap: 1.2vh; }
-.menu a { font: 900 clamp(34px, 8vw, 110px) / 1.05 var(--disp); text-transform: uppercase; color: #050505; display: flex; align-items: flex-start; gap: 18px; }
-.menu a small { font: 700 12px var(--body); letter-spacing: 0.2em; margin-top: 1.2em; }
-.menu a:hover { color: #fff; }
+.menu a, .menu button { padding: 0; text-align: left; font: 900 clamp(34px, 8vw, 110px) / 1.05 var(--disp); text-transform: uppercase; color: #050505; display: flex; align-items: flex-start; gap: 18px; }
+.menu a small, .menu button small { font: 700 12px var(--body); letter-spacing: 0.2em; margin-top: 1.2em; }
+.menu a:hover, .menu button:hover { color: #fff; }
 body.menu-open .burger { position: relative; z-index: 70; }
 body.menu-open .burger i { background: #050505; }
 
