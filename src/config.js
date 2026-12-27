@@ -6,14 +6,14 @@ export const profile = {
   name: ['ULLAS', 'KUMAR'],
   role: 'DevOps Engineer',                         // PLACEHOLDER – your title
   tagline: ['AUTOMATE. DEPLOY.', 'SCALE. REPEAT.'],
-  email: 'k.ullaskumar19@gmail.com',
+  email: 'contact.ullaskumar@gmail.com',
   location: 'Bengaluru, India',
   year: 2026,
 
   socials: [
     { label: 'GITHUB', href: 'https://github.com/k-ullas-kumar' },
     { label: 'LINKEDIN', href: 'https://www.linkedin.com/in/k-ullas-kumar' },
-    { label: 'EMAIL', href: 'mailto:k.ullaskumar19@gmail.com' }
+    { label: 'EMAIL', href: 'mailto:contact.ullaskumar@gmail.com' }
   ],
 
   // ABOUT
