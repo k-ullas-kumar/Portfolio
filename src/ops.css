@@ -235,9 +235,9 @@ section { position: relative; }
 .contact { background: radial-gradient(60% 60% at 80% 70%, rgba(255, 34, 51, 0.16), transparent 70%), #050505; }
 .contact .sh-title { font-size: clamp(56px, 12vw, 220px); }
 .contact-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 5vw; align-items: start; }
-.contact-l { display: grid; gap: 22px; justify-items: start; }
+.contact-l { display: grid; gap: 22px; justify-items: start; min-width: 0; container-type: inline-size; }
 .contact-p { font: 600 clamp(16px, 1.5vw, 22px) / 1.55 var(--body); color: rgba(255, 244, 238, 0.88); max-width: 26em; }
-.mail { font: 700 clamp(20px, 2.6vw, 42px) var(--body); border-bottom: 2px solid var(--red); padding-bottom: 6px; word-break: break-all; transition: color 0.3s; }
+.mail { font: 700 min(6cqi, 42px) var(--body); border-bottom: 2px solid var(--red); padding-bottom: 6px; white-space: nowrap; transition: color 0.3s; }
 .mail:hover { color: var(--red); }
 .copy-btn { padding: 11px 18px; border: 1px solid var(--line2); border-radius: 100px; font: 600 12px var(--mono); transition: background 0.3s, border-color 0.3s; }
 .copy-btn:hover { background: var(--red); border-color: var(--red); }

@@ -210,7 +210,7 @@ export function opsMarkup() {
             </article>`
           )
           .join('')}
-        <div class="dep-end"><span>$ kubectl get deploy</span><b>All ${P.projects.length} healthy.</b></div>
+        <div class="dep-end"><span>$ kubectl get deploy</span><b>All ${P.projects.length}+ healthy.</b></div>
       </div>
     </section>
 
