@@ -316,6 +316,7 @@ section { position: relative; }
 .res-file img { display: block; width: 100%; height: auto; aspect-ratio: 1592 / 2060; }
 @keyframes resGlow { from { box-shadow: 0 0 8px 1px rgba(255, 34, 51, 0.45); } to { box-shadow: 0 0 26px 6px rgba(255, 34, 51, 0.85); } }
 .res-date { margin: 16px 0 12px; font: 600 11px var(--mono); color: var(--mut); }
+.res-date small { display: block; margin-top: 4px; font-size: 10px; font-style: italic; opacity: 0.6; }
 .res-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .res-btns button { padding: 10px 0; border: 1px solid var(--red); border-radius: 100px; font: 800 11px var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: #fff; }
 .res-btns button:hover { background: var(--red); }

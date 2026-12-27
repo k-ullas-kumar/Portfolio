@@ -18,7 +18,7 @@ export function initResume(lenis) {
   pop.setAttribute('data-lenis-prevent', '')
   pop.innerHTML = `
     <button type="button" class="res-file" data-view aria-label="View resume" data-cursor="VIEW"><img src="${PREVIEW}" alt="First page of the resume" loading="lazy" /></button>
-    <p class="res-date">last modified on: ${UPDATED}</p>
+    <p class="res-date">last updated on: ${UPDATED}<small>(contact for latest)</small></p>
     <div class="res-btns">
       <button type="button" data-view>View</button>
       <button type="button" id="resDl">Download</button>
