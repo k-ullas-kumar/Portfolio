@@ -22,7 +22,8 @@ import { createSmoke } from './smoke.js'
 import { initCursor } from './cursor.js'
 
 gsap.registerPlugin(ScrollTrigger)
-history.scrollRestoration = 'manual'
+// every refresh starts at the top. ScrollTrigger must be told too, or it turns the browser's restore back on
+ScrollTrigger.clearScrollMemory('manual')
 window.scrollTo(0, 0)
 
 // build page + background smoke
