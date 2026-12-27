@@ -291,3 +291,20 @@ section { position: relative; }
   .tty { height: 440px; }
 }
 @media (prefers-reduced-motion: reduce) { .sweep2, .blip, .live, .code .cur { animation: none; } }
+
+/* ── intro video under profile.yaml ── */
+.about-side { display: grid; gap: 28px; min-width: 0; }
+.vslot { position: relative; z-index: 5; aspect-ratio: 16 / 9; }
+.vp { position: relative; width: 100%; height: 100%; border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; background: #000; }
+.vp video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.vp.big { position: fixed; inset: 0; margin: auto; z-index: 90; width: min(92vw, 150vh); height: auto; aspect-ratio: 16 / 9; box-shadow: 0 40px 120px -20px rgba(255, 34, 51, 0.5); }
+.vp:fullscreen { width: 100%; height: 100%; border: 0; border-radius: 0; }
+.vp:fullscreen, .vp:fullscreen video { cursor: auto; }
+.vp:fullscreen button { cursor: pointer; }
+.vp-ctl { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 12px; pointer-events: none; }
+.vp-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 34, 51, 0.7); background: rgba(8, 4, 5, 0.85); color: #fff; pointer-events: auto; }
+.vp-btn:hover { background: var(--red); }
+.vp-btn svg { width: 18px; height: 18px; fill: currentColor; }
+.vp.paused .i-pause, .vp:not(.paused) .i-play { display: none; }
+.vp-shade { position: fixed; inset: 0; z-index: 85; background: rgba(3, 2, 2, 0.82); opacity: 0; pointer-events: none; transition: opacity 0.35s; }
+.vp-shade.on { opacity: 1; pointer-events: auto; }

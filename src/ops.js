@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { profile as P } from './config.js'
 import { IMG, splitWords } from './util.js'
+import { initVideo, videoMarkup } from './videoplayer.js'
 
 /* ════════════════════════════════════════════════════════════════════
    Everything between the hero and the footer.
@@ -128,9 +129,12 @@ export function opsMarkup() {
       ${head('01', '~/whoami', 'WHOAMI.')}
       <div class="about-grid">
         <p class="big" id="aboutText">${esc(P.about)}</p>
-        <div class="yaml win" aria-label="profile.yaml">
-          <div class="bar"><i></i><i></i><i></i><span>profile.yaml</span></div>
-          <pre class="code" id="yaml"></pre>
+        <div class="about-side">
+          <div class="yaml win" aria-label="profile.yaml">
+            <div class="bar"><i></i><i></i><i></i><span>profile.yaml</span></div>
+            <pre class="code" id="yaml"></pre>
+          </div>
+          ${videoMarkup()}
         </div>
       </div>
       <div class="metrics">
@@ -716,6 +720,7 @@ export function initOps(lenis) {
   initBand(lenis)
   initLogoRoll()
   initAbout()
+  initVideo(lenis)
   initInfra()
   initStack()
   initWork()
